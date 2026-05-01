@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Exercise App with History</title>
+  <style>
+    body { font-family: Arial; background: #f0f0f0; text-align: center; }
+    .screen { display: none; padding: 20px; }
+    .active { display: block; }
+    input { padding: 10px; margin: 5px; width: 200px; }
+    button { padding: 10px 20px; margin: 10px; }
+    video { width: 300px; border-radius: 10px; margin: 10px; }
+    #counter { font-size: 20px; font-weight: bold; margin-top: 10px; }
+    .progress { width: 80%; background: #ddd; margin: 20px auto; border-radius: 10px; }
+    .progress-bar { height: 20px; background: #4CAF50; width: 0%; border-radius: 10px; }
+    .google-btn {
+      background: white; color: #444; border: 1px solid #ccc;
+      display: inline-flex; align-items: center; padding: 10px 20px;
+    }
+    .google-btn img { width: 20px; margin-right: 10px; }
+    table { margin: 20px auto; border-collapse: collapse; width: 80%; }
+    th, td { border: 1px solid #999; padding: 8px; }
+  </style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="login" class="screen active">
+  <h2>Login</h2>
+  <input type="text" id="username" placeholder="Username"><br>
+  <input type="password" id="password" placeholder="Password"><br>
+  <button onclick="login()">Login</button>
+  <br><br>
+  <!-- Google Sign-In -->
+  <button class="google-btn" onclick="googleLogin()">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg">
+    Continue with Google
+  </button>
+</div>
+
+<!-- Home Screen -->
+<div id="home" class="screen">
+  <h2>🏋️ Welcome to Exercise App</h2>
+  <p>Enter your weight loss goal:</p>
+  <input type="number" id="goal" placeholder="Kg to lose"><br>
+  <button onclick="showScreen('list')">Choose Exercise</button>
+  <button onclick="showHistory()">View Workout History</button>
+</div>
+
+<!-- Exercise List -->
+<div id="list" class="screen">
+  <h2>Select Exercise</h2>
+  <button onclick="startExercise('pushups')">Push Ups</button>
+  <button onclick="startExercise('squats')">Squats</button>
+  <button onclick="startExercise('plank')">Plank</button>
+  <button onclick="startExercise('jumping')">Jumping Jacks</button>
+  <button onclick="recommendExercise()">Which Exercise Helps?</button>
+</div>
+
+<!-- Exercise Screen -->
+<div id="exercise" class="screen">
+  <h2 id="exName"></h2>
+  <video id="exerciseVideo" autoplay loop muted></video>
+  <div id="counter">Reps: 0</div>
+  <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+  <button onclick="startCounter()">Start</button>
+  <button onclick="resetCounter()">Reset</button>
+  <button onclick="showScreen('list')">Back</button>
+</div>
+
+<!-- Recommendation Screen -->
+<div id="recommend" class="screen">
+  <h2>Recommended Exercises</h2>
+  <p id="recText"></p>
+  <button onclick="showScreen('home')">Home</button>
+</div>
+
+<!-- History Screen -->
+<div id="history" class="screen">
+  <h2>📊 Workout History</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Exercise</th><th>Reps</th></tr></thead>
+    <tbody id="historyTable"></tbody>
+  </table>
+  <button onclick="showScreen('home')">Back</button>
+</div>
+
+<script>
+  let reps = 0, interval, currentExercise = "";
+
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function login(){
+    let user = document.getElementById('username').value;
+    let pass = document.getElementById('password').value;
+    if(user === "yash" && pass === "1234"){ showScreen('home'); }
+    else { alert("Invalid login! Try again."); }
+  }
+
+  function googleLogin(){
+    alert("Google Login Successful! (Demo)");
+    showScreen('home');
+  }
+
+  function startExercise(type){
+    showScreen('exercise');
+    reps = 0;
+    currentExercise = type;
+    document.getElementById("counter").innerText = "Reps: " + reps;
+    document.getElementById("progressBar").style.width = "0%";
+    let video = document.getElementById("exerciseVideo");
+    let name = document.getElementById("exName");
+    if(type === "pushups"){
+      video.src = "https://media.tenor.com/2nKXG8cX9xIAAAAd/push-up.gif";
+      name.innerText = "Push Ups";
+    } else if(type === "squats"){
+      video.src = "https://media.tenor.com/3ZfZkX9rXxIAAAAd/squat.gif";
+      name.innerText = "Squats";
+    } else if(type === "plank"){
+      video.src = "https://media.tenor.com/7uXfZkX9rXxIAAAAd/plank.gif";
+      name.innerText = "Plank";
+    } else if(type === "jumping"){
+      video.src = "https://media.tenor.com/8nKXG8cX9xIAAAAd/jumping-jacks.gif";
+      name.innerText = "Jumping Jacks";
+    }
+  }
+
+  function startCounter(){
+    clearInterval(interval);
+    interval = setInterval(() => {
+      reps++;
+      document.getElementById("counter").innerText = "Reps: " + reps;
+      document.getElementById("progressBar").style.width = (reps*10) + "%";
+      if(reps >= 10){ 
+        clearInterval(interval); 
+        alert("✅ Exercise Complete! You did " + reps + " reps.");
+        saveHistory(currentExercise, reps);
+      }
+    }, 2000);
+  }
+
+  function resetCounter(){
+    clearInterval(interval);
+    reps = 0;
+    document.getElementById("counter").innerText = "Reps: " + reps;
+    document.getElementById("progressBar").style.width = "0%";
+  }
+
+  function recommendExercise(){
+    let goal = document.getElementById('goal').value;
+    let text = "";
+    if(goal <= 5){ text = "👉 हल्के weight loss के लिए: Push Ups, Squats, Plank"; }
+    else if(goal <= 10){ text = "👉 Moderate weight loss के लिए: Jumping Jacks, Burpees, Squats"; }
+    else { text = "👉 High weight loss के लिए: Cardio (Running, Cycling), Jumping Jacks, Burpees"; }
+    document.getElementById('recText').innerText = "Your Goal: " + goal + " Kg\n" + text;
+    showScreen('recommend');
+  }
+
+  function saveHistory(exercise, reps){
+    let history = JSON.parse(localStorage.getItem("workoutHistory")) || [];
+    let today = new Date().toLocaleDateString();
+    history.push({date: today, exercise: exercise, reps: reps});
+    localStorage.setItem("workoutHistory", JSON.stringify(history));
+  }
+
+  function showHistory(){
+    showScreen('history');
+    let history = JSON.parse(localStorage.getItem("workoutHistory")) || [];
+    let table = document.getElementById("historyTable");
+    table.innerHTML = "";
+    history.forEach(h => {
+      table.innerHTML += `<tr><td>${h.date}</td><td>${h.exercise}</td><td>${h.reps}</td></tr>`;
+    });
+  }
+</script>
+</body>
+</html>
